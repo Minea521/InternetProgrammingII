@@ -1,0 +1,56 @@
+# version: '3.9'
+
+services:
+  backend:
+    build: .
+    container_name: receipt-backend
+    ports:
+      - "3100:3100"                  
+    environment:
+      - NODE_ENV=production
+      - DB_HOST=db                   
+      - DB_PORT=3306
+      - DB_USERNAME=root
+      - DB_PASSWORD=Minea12345&$
+      - DB_NAME=receipt_db
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672
+      - API_KEY=itc-123
+    depends_on:
+      db:
+        condition: service_healthy   # Wait until MySQL is ready
+      rabbitmq:
+        condition: service_started
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.0
+    container_name: receipt-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: Minea12345&$     # Must match what backend uses
+      MYSQL_DATABASE: receipt_db            # Auto-creates this database on first start
+      # MYSQL_USER: appuser                 # Optional: create non-root user later
+      # MYSQL_PASSWORD: appuserpass
+    # ports:
+    #   - "3307:3306"                         # Expose so you can connect from your local MySQL Workbench
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: receipt-rabbitmq
+    restart: always
+    ports:
+      - "5672:5672"           # AMQP protocol (your NestJS app connects here)
+      - "15672:15672"         # Web UI → http://localhost:15672 (login: guest / guest)
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+volumes:
+  mysql_data:                 # Persistent storage for MySQL tables
+  rabbitmq_data:              # Persistent storage for RabbitMQ queues
