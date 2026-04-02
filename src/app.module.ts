@@ -7,6 +7,10 @@ import { Receipt } from './receipts/receipt.entity';
 import { ReceiptModule } from './receipts/receipt.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { NotificationsModule } from './notifications/notifications.module';
+import { OrdersModule } from './orders/orders.module';
+import { Order } from './orders/entities/order.entity';
+import { CoreModule } from './core/core.module';
 
 @Module({
   imports: [
@@ -20,7 +24,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
         username: configService.get<string>('DB_USERNAME', 'root'),
         password: configService.get<string>('DB_PASSWORD', 'Minea12345&$'),
         database: configService.get<string>('DB_NAME', 'receipt_db'),
-        entities: [Receipt],
+        entities: [Receipt, Order],
         synchronize: configService.get('NODE_ENV') !== 'production',
         logging: true,
       }),
@@ -31,6 +35,9 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
       isGlobal: true,
       envFilePath: '.env',
     }),
+    NotificationsModule,
+    OrdersModule,
+    CoreModule,
   ],
   controllers: [AppController],
   providers: [AppService],

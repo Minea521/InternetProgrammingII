@@ -7,7 +7,7 @@ services:
     ports:
       - "3100:3100"                  
     environment:
-      - NODE_ENV=production
+      - NODE_ENV=development
       - DB_HOST=db                   
       - DB_PORT=3306
       - DB_USERNAME=root
@@ -32,7 +32,7 @@ services:
       # MYSQL_USER: appuser                 # Optional: create non-root user later
       # MYSQL_PASSWORD: appuserpass
     # ports:
-    #   - "3307:3306"                         # Expose so you can connect from your local MySQL Workbench
+    #   - "3307:3306"                         # connect from your local MySQL Workbench
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:

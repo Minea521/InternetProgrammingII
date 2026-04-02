@@ -4,12 +4,14 @@ import { Repository } from 'typeorm';
 import { Receipt } from './receipt.entity';
 import { CreateReceiptDto } from './dto/create-receipt.dto';
 import { UpdateReceiptDto } from './dto/update-receipt.dto';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class ReceiptService {
   constructor(
     @InjectRepository(Receipt)
-    private receiptRepository: Repository<Receipt>,
+    private readonly receiptRepository: Repository<Receipt>,
+    private readonly notificationsService: NotificationsService,
   ) {}
 
   async findAll(): Promise<Receipt[]> {
@@ -32,7 +34,16 @@ export class ReceiptService {
       price: createReceiptDto.price,
       issuedAt: new Date(createReceiptDto.issuedAt),
     });
-    return this.receiptRepository.save(receipt);
+
+    const savedReceipt = await this.receiptRepository.save(receipt);
+    this.notificationsService.notify('receipt.created', {
+      receiptId: savedReceipt.receiptId,
+      name: savedReceipt.name,
+      price: savedReceipt.price,
+      issuedAt: savedReceipt.issuedAt,
+    });
+
+    return savedReceipt;
   }
 
   async createMany(dtos: CreateReceiptDto[]): Promise<Receipt[]> {
