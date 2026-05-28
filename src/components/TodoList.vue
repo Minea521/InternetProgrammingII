@@ -1,70 +1,83 @@
 <template>
-  <ul class="todoLists">
-    <template v-if="status == 'completed'">
-      <TodoItem
-        v-for="todo of completedTasks"
-        icon="uil-adobe-alt"
-        :todo="todo"
-      />
-    </template>
-    <template v-else>
-      <TodoItem
-        v-for="todo of pendingTasks"
-        icon="uil-adobe-alt"
-        :todo="todo"
-      />
-    </template>
+  <ul class="todoLists space-y-2">
+    <TodoItem
+      v-for="todo of filteredTodos"
+      :key="todo.id"
+      :todo="todo"
+      :icon="status === 'completed' ? 'uil-check-circle' : 'uil-adobe-alt'"
+    />
+    <li v-if="filteredTodos.length === 0" class="text-gray-400 py-4 text-center">
+      No {{ status }} tasks
+    </li>
   </ul>
 </template>
-<script>
-import { mapState } from "pinia";
+
+<!--<script>
 import TodoItem from "./TodoItem.vue";
 import { useTodoStore } from "../stores/todo";
+import { mapState, mapActions } from "pinia";
 
 export default {
+  name: "TodoList",
+  props: {
+    status: {
+      type: String,
+      required: true,
+    }
+  },
+  components: {
+    TodoItem,
+  },
+
   setup() {
     const todoStore = useTodoStore();
     return { todoStore };
   },
+
+  computed: {
+    ...mapState(useTodoStore, ["todos"]),
+
+    filteredTodos() {
+      if (this.status === "completed") {
+        return this.todos.filter(todo => todo.completedAt != null);
+      } else {
+        return this.todos.filter(todo => todo.completedAt == null);
+      }
+    }
+  },
+
+};
+</script> -->
+
+<script>
+import TodoItem from "./TodoItem.vue";
+import { useTodoStore } from "../stores/todo.store"; 
+import { mapState } from "pinia";
+
+export default {
   name: "TodoList",
-  props: ["status"],
+  props: {
+    status: {
+      type: String,
+      required: true,
+    }
+  },
   components: {
     TodoItem,
   },
-  data() {
-    return {
-      color: "red",
-    };
-  },
-  async mounted() {
-    // we will call action fetchTodos
-    await this.todoStore.fetchTodos();
+  setup() {
+    const todoStore = useTodoStore();
+    return { todoStore };
   },
   computed: {
-    ...mapState(useTodoStore, ["todos", "countTodos"]),
-    completedTasks() {
-      if (this.todos) {
-        return this.todos.filter((todo) => todo.completedAt != null);
+    ...mapState(useTodoStore, ["todos"]),
+    filteredTodos() {
+      if (this.status === "completed") {
+        return this.todos.filter(todo => todo.is_done === true);
+      } else {
+        return this.todos.filter(todo => todo.is_done === false);
       }
-      return [];
-    },
-    pendingTasks() {
-      if (this.todos) {
-        // if (this.todos.length > 2) {
-        //   this.todos.push({ task: "new" });
-        // }
-        return this.todos.filter((todo) => todo.completedAt == null);
-      }
-      return [];
-    },
-  },
-  watch: {
-    todos: {
-      immediate: true,
-      handler: function (dataChanged) {
-        console.log("todos are changed");
-      },
-    },
+    }
   },
 };
 </script>
